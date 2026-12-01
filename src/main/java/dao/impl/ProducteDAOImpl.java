@@ -10,6 +10,7 @@ import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.List;
 
 public class ProducteDAOImpl implements ProducteDAO {
@@ -54,8 +55,19 @@ public class ProducteDAOImpl implements ProducteDAO {
     }
 
     @Override
-    public List<Producte> findAll() {
-        return List.of();
+    public List<Producte> findAll() throws SQLException {
+        String sql = "SELECT * FROM producte";
+        List<Producte> productes = new ArrayList<>();
+
+        try (Connection con = dataSource.getConnection()){
+            PreparedStatement ps = con.prepareStatement(sql);
+            ResultSet rs = ps.executeQuery();
+            while(rs.next()){
+                Producte producte = new Producte(rs.getInt("id"), rs.getString("nom"), rs.getDouble("preu"), rs.getInt("stock"));
+                productes.add(producte);
+            }
+        }
+        return productes;
     }
 
     @Override
