@@ -1,0 +1,27 @@
+CREATE TABLE IF NOT EXISTS producte (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nom VARCHAR(20) NOT NULL,
+    preu NUMERIC(6,2) CHECK (preu > 0),
+    stock NUMERIC(4) CHECK (stock >= 0)
+)
+
+CREATE TABLE IF NOT EXISTS client (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    nom VARCHAR(30) NOT NULL,
+    email VARCHAR(40) NOT NULL,
+    telefon VARCHAR(10) NOT NULL
+)
+
+CREATE TABLE IF NOT EXISTS comanda (
+    id INTEGER GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    data TIMESTAMP,
+    total NUMERIC(9,2),
+    client INTEGER REFERENCES client(id)
+)
+
+CREATE TABLE IF NOT EXISTS comanda_productes(
+    comanda_id INTEGER REFERENCES comanda(id) ON DELETE CASCADE,
+    producte_id INTEGER REFERENCES producte(id) ON DELETE RESTRICT,
+    PRIMARY KEY(comanda_id, producte_id)
+)
+
