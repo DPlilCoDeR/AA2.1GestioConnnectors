@@ -6,7 +6,7 @@ import DAO.impl.ProducteDAOImpl;
 
 public class DaoFactory {
 
-    private static DaoFactory daoFactory;
+    private static DaoFactory instance;
 
     private ProducteDAO producteDAO;
     private ClientDAO clientDAO;
@@ -20,10 +20,10 @@ public class DaoFactory {
     }
 
     public static DaoFactory getInstance() {
-        if (daoFactory == null) {
-            daoFactory = new DaoFactory();
+        if (instance == null) {
+            instance = new DaoFactory();
         }
-        return daoFactory;
+        return instance;
     }
 
     public ProducteDAO getProducteDAO() {return producteDAO;}
