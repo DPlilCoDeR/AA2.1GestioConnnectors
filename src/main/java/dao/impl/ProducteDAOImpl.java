@@ -8,6 +8,7 @@ import model.Producte;
 import javax.sql.DataSource;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
+import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.List;
 
@@ -30,13 +31,26 @@ public class ProducteDAOImpl implements ProducteDAO {
                 ps.setDouble(2, producte.getPreu());
                 ps.setInt(3, producte.getStock());
 
-                ps.executeUpdate();
+                if(ps.executeUpdate() == 0){
+                    throw new ProducteException("Error al crear producte");
+                }
         }
     }
 
     @Override
-    public Producte find(int id) {
-        return null;
+    public Producte find(int id) throws SQLException {
+        String sql = "SELECT * FROM producte WHERE id VALUES = ?";
+
+        try (Connection con = dataSource.getConnection()){
+            PreparedStatement ps = con.prepareStatement(sql);
+            ps.setInt(1, id);
+            ResultSet rs = ps.executeQuery();
+            if(!rs.next()){
+                throw new ProducteException("No se ha trobat cap producte");
+            }
+            return new Producte(rs.getInt("id"), rs.getString("nom"), rs.getDouble("preu"), rs.getInt("stock")); }
+
+
     }
 
     @Override
