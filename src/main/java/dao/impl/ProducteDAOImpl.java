@@ -72,6 +72,7 @@ public class ProducteDAOImpl implements ProducteDAO {
 
     @Override
     public void update(Producte producte) {
+        String sql = "UPDATE "
 
     }
 

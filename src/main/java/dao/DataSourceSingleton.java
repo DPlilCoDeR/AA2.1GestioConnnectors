@@ -1,4 +1,4 @@
-package DAO;
+package dao;
 
 import javax.sql.DataSource;
 import org.h2.jdbcx.JdbcDataSource;
@@ -13,7 +13,7 @@ import java.util.Properties;
 public class DataSourceSingleton {
 
     private static DataSourceSingleton instance;
-    private static DataSource dataSource;
+    private DataSource dataSource;
 
     private DataSourceSingleton() {
         if (dataSource == null) {
@@ -39,10 +39,10 @@ public class DataSourceSingleton {
     }
 
     public static DataSource getDataSource() {
-        return dataSource;
+        return getInstance().dataSource;
     }
 
-    public static Connection getConnection() throws SQLException {
+    public Connection getConnection() throws SQLException {
         return dataSource.getConnection();
     }
 

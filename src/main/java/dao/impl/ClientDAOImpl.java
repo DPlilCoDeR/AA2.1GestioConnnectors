@@ -1,6 +1,6 @@
-package DAO.impl;
+package dao.impl;
 
-import DAO.ClientDAO;
+import dao.ClientDAO;
 import model.Client;
 
 import java.util.List;

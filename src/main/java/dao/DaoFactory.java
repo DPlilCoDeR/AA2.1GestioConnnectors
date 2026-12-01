@@ -1,8 +1,8 @@
-package DAO;
+package dao;
 
-import DAO.impl.ClientDAOImpl;
-import DAO.impl.ComandaDAOImpl;
-import DAO.impl.ProducteDAOImpl;
+import dao.impl.ClientDAOImpl;
+import dao.impl.ComandaDAOImpl;
+import dao.impl.ProducteDAOImpl;
 
 public class DaoFactory {
 

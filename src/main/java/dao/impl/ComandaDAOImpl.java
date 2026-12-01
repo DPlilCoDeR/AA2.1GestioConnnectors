@@ -1,6 +1,6 @@
-package DAO.impl;
+package dao.impl;
 
-import DAO.ComandaDAO;
+import dao.ComandaDAO;
 import model.Comanda;
 
 import java.util.List;
