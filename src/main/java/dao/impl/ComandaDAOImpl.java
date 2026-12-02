@@ -138,17 +138,46 @@ public class ComandaDAOImpl implements ComandaDAO {
 
     @Override
     public void update(Comanda comanda) throws SQLException {
-        String sql = "UPDATE comanda SET  nom = ?, preu = ?, stock = ? WHERE id = ?";
+        String sql = "UPDATE comanda SET  data = ?, total = ?, client = ?, WHERE id = ?";
+        String deleteSql =  "DELETE FROM comanda_producte WHERE comanda_id = ?";
+        String insertProductesSql = "INSERT INTO comanda_producte (comanda_id, producte_id) VALUES (?, ?)";
 
-        try (Connection connection = dataSource.getConnection();
-             PreparedStatement ps = connection.prepareStatement(sql);) {
-            ps.setString(1, comanda.getNom());
-            ps.setDouble(2, comanda.getPreu());
-            ps.setInt(3, comanda.getStock());
-            ps.setInt(4, comanda.getId());
-            if(ps.executeUpdate() == 0){
-                throw new comandaException("Error al actualizar comanda amb id: " + comanda.getId());
+        try (Connection connection = dataSource.getConnection()){
+            connection.setAutoCommit(false);
+
+            try{
+                try(PreparedStatement ps = connection.prepareStatement(sql)) {
+                    ps.setString(1, comanda.getData().toString());
+                    ps.setDouble(2, comanda.getTotal());
+                    ps.setInt(3, comanda.getClient().getId());
+                    ps.setInt(4, comanda.getId());
+                    if(ps.executeUpdate() == 0){
+                        throw new ComandaException("Error al actualizar comanda amb id: " + comanda.getId());
+                    }
+
+                    try(PreparedStatement psDelete = connection.prepareStatement(deleteSql)) {
+                        psDelete.setInt(1, comanda.getId());
+                        psDelete.executeUpdate();
+                    }
+
+                    try(PreparedStatement psInsert = connection.prepareStatement(insertProductesSql)) {
+                        for(Producte producte : comanda.getProductes()){
+                            psInsert.setInt(1, comanda.getId());
+                            psInsert.setInt(2, producte.getId());
+                            psInsert.addBatch();
+                        }
+                        psInsert.executeBatch();
+                    }
+                }
+                connection.commit();
+
+            } catch (ComandaException e) {
+                connection.rollback();
+                throw new RuntimeException("error actualitzant la comanda amb id:  " + comanda.getId(), e);
+            } finally {
+                connection.setAutoCommit(true);
             }
+
         }
     }
 
