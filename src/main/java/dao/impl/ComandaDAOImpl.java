@@ -189,7 +189,7 @@ public class ComandaDAOImpl implements ComandaDAO {
              PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, id);
             if(ps.executeUpdate() == 0){
-                throw new comandaException("Error al eliminar comanda amb id: " + id);
+                throw new ComandaException("Error al eliminar comanda amb id: " + id);
             }
         }
     }
