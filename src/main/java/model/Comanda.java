@@ -1,8 +1,7 @@
 package model;
 
-import exception.ComandaException;
-
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
@@ -15,24 +14,22 @@ public class Comanda {
     private List<Producte> productes;
 
     public Comanda(Integer id, LocalDate data, Client client, List<Producte> productes) {
-        if(id != null){this.id = id;}
+        this.setId(id);
         this.data = data;
-        if(client == null){throw new ComandaException("El client no pot ser null");}
-        this.client = client;
-        if(productes != null){
-            for (Producte producte : productes) {
-                this.total += producte.getPreu();
-            }
-            this.productes = productes;
-        }
+        this.setClient(client);
+        this.setProductes(productes);
     }
+
+    public Comanda(){};
 
     public Integer getId() {
         return id;
     }
 
     public void setId(Integer id) {
-        this.id = id;
+        if(id != null){
+            this.id = id;
+        }
     }
 
     public LocalDate getData() {
@@ -63,8 +60,19 @@ public class Comanda {
         return productes;
     }
 
-    public void setProductes(List<Producte> productes) {
-        this.productes = productes;
+    private void setProductes(List<Producte> productes) {
+        if(this.productes == null){this.productes = new ArrayList<Producte>();}
+        this.productes = new ArrayList<>(productes);
+    }
+
+    public void addProducte(Producte producte) {
+        this.productes.add(producte);
+    }
+
+    public void calcularTotal(){
+        for(Producte producte : productes){
+            this.total += producte.getPreu();
+        }
     }
 
     @Override

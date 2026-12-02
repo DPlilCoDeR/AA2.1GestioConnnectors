@@ -19,7 +19,7 @@ CREATE TABLE IF NOT EXISTS comanda (
     client INTEGER REFERENCES client(id)
 )
 
-CREATE TABLE IF NOT EXISTS comanda_productes(
+CREATE TABLE IF NOT EXISTS comanda_producte(
     comanda_id INTEGER REFERENCES comanda(id) ON DELETE CASCADE,
     producte_id INTEGER REFERENCES producte(id) ON DELETE RESTRICT,
     PRIMARY KEY(comanda_id, producte_id)

@@ -19,6 +19,8 @@ public class Producte {
         this.stock = stock;
     }
 
+    public Producte(){};
+
     public Integer getId() {
         return id;
     }
