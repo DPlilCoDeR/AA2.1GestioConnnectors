@@ -49,7 +49,11 @@ public class ProducteDAOImpl implements ProducteDAO {
             if(!rs.next()){
                 throw new ProducteException("No se ha trobat cap producte amb id: " + id);
             }
-            return new Producte(rs.getInt("id"), rs.getString("nom"), rs.getDouble("preu"), rs.getInt("stock")); }
+            return new Producte(rs.getInt("id"),
+                    rs.getString("nom"),
+                    rs.getDouble("preu"),
+                    rs.getInt("stock"));
+        }
 
 
     }
@@ -63,7 +67,10 @@ public class ProducteDAOImpl implements ProducteDAO {
             PreparedStatement ps = con.prepareStatement(sql);){
             ResultSet rs = ps.executeQuery();
             while(rs.next()){
-                Producte producte = new Producte(rs.getInt("id"), rs.getString("nom"), rs.getDouble("preu"), rs.getInt("stock"));
+                Producte producte = new Producte(rs.getInt("id"),
+                        rs.getString("nom"),
+                        rs.getDouble("preu"),
+                        rs.getInt("stock"));
                 productes.add(producte);
             }
         }

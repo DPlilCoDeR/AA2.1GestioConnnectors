@@ -3,9 +3,7 @@ package dao.impl;
 import dao.ClientDAO;
 import dao.ComandaDAO;
 import dao.DataSourceSingleton;
-import dao.ProducteDAO;
 import exception.ComandaException;
-import model.Client;
 import model.Comanda;
 import model.Producte;
 
