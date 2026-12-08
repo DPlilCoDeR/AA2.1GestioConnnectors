@@ -17,8 +17,8 @@ public class ClientDAOImpl implements ClientDAO {
 
     private DataSource dataSource;
 
-    public ClientDAOImpl() {
-        this.dataSource = DataSourceSingleton.getDataSource();
+    public ClientDAOImpl(DataSource dataSource) {
+        this.dataSource = dataSource;
     }
 
     @Override

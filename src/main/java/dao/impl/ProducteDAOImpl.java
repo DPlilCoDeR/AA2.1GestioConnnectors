@@ -17,7 +17,7 @@ public class ProducteDAOImpl implements ProducteDAO {
 
     private final DataSource dataSource;
 
-    public ProducteDAOImpl() {
+    public ProducteDAOImpl(DataSource dataSource) {
         this.dataSource = DataSourceSingleton.getDataSource();
     }
 

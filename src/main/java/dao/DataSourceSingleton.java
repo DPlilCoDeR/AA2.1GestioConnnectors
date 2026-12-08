@@ -13,11 +13,10 @@ import java.util.Properties;
 public class DataSourceSingleton {
 
     private static DataSourceSingleton instance;
-    private DataSource dataSource;
+    private final DataSource dataSource;
 
     private DataSourceSingleton() {
-        if (dataSource == null) {
-            try(InputStream input = Thread.currentThread().getContextClassLoader().getResourceAsStream("db.properties")) {
+            try (InputStream input = Thread.currentThread().getContextClassLoader().getResourceAsStream("db.properties")) {
                 Properties prop = new Properties();
                 prop.load(input);
                 JdbcDataSource ds = new JdbcDataSource();
@@ -28,7 +27,6 @@ public class DataSourceSingleton {
             } catch (IOException e) {
                 throw new RuntimeException(e);
             }
-        }
     }
 
     public static DataSourceSingleton getInstance() {

@@ -1,9 +1,8 @@
 package dao.impl;
 
-import dao.ClientDAO;
 import dao.ComandaDAO;
-import dao.DataSourceSingleton;
 import exception.ComandaException;
+import model.Client;
 import model.Comanda;
 import model.Producte;
 
@@ -14,129 +13,183 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.sql.Date;
 import java.util.List;
 
 public class ComandaDAOImpl implements ComandaDAO {
 
     private final DataSource dataSource;
 
-    public ComandaDAOImpl() {
-        this.dataSource = DataSourceSingleton.getDataSource();
+    public ComandaDAOImpl(DataSource dataSource) {
+        this.dataSource = dataSource;
     }
 
 
     @Override
-    public void create(Comanda comanda) throws SQLException {
-        String sql = "INSERT INTO comanda (data, total, client, productes) VALUES (?, ?, ?, ?)";
+    public void create(Comanda comanda) {
+        String sql = "INSERT INTO comanda (data, total, client) VALUES (?, ?, ?)";
+        String sqlProductes = "INSERT INTO comanda_producte (comanda_id, producte_id) VALUES (?, ?)";
 
-        try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)){
-            ps.setString(1, comanda.getData().toString());
-            ps.setDouble(2, comanda.getTotal());
-            ps.setInt(3, comanda.getClient().getId());
-            ps.setString(4, comanda.getProductes().toString());
+        try (Connection con = dataSource.getConnection()){
+            con.setAutoCommit(false);
+
+            try(PreparedStatement ps = con.prepareStatement(sql,  PreparedStatement.RETURN_GENERATED_KEYS)) {
+
+                int comandaId;
+
+                ps.setDate(1, Date.valueOf(comanda.getData()));
+                ps.setDouble(2, comanda.getTotal());
+                ps.setInt(3, comanda.getClient().getId());
+                ps.executeUpdate();
+
+                try (ResultSet keys = ps.getGeneratedKeys()) {
+                    if (!keys.next()) {
+                        throw new ComandaException("No se ha obtingut el id de la comanda");
+                    }
+                    comandaId = keys.getInt(1);
+                }
+
+                if(!comanda.getProductes().isEmpty()){
+                    try (PreparedStatement psProductes = con.prepareStatement(sqlProductes)) {
+                        for(Producte producte : comanda.getProductes()){
+                            psProductes.setInt(1, comandaId);
+                            psProductes.setInt(2, producte.getId());
+                            psProductes.addBatch();
+                        }
+                        psProductes.executeBatch();
+                    }
+                }
+
+                con.commit();
+                comanda.setId(comandaId);
 
 
-            if(ps.executeUpdate() == 0){
-                throw new ComandaException("Error al crear comanda");
+            } catch (SQLException | ComandaException e) {
+                con.rollback();
+                throw new ComandaException("Error al crear comanda", e);
             }
+        }catch (SQLException e){
+            throw new ComandaException("error conectant a la db",e);
         }
+
     }
 
     @Override
-    public Comanda find(int id) throws SQLException {
-        String sql = "SELECT c.id, c.data, c.total, c.client, " +
-                "p.id, p.nom, p.preu, p.stock " +
+    public Comanda find(int id) {
+        String sql = "SELECT c.id AS comanda_id, c.data, c.total, " +
+                "cl.id AS client_id, cl.nom AS client_nom, " +
+                "cl.email AS client_email, cl.telefon AS client_telefon, " +
+                "p.id AS producte_id, p.nom AS producte_nom, p.preu, p.stock " +
                 "FROM comanda c " +
-                "LEFT JOIN comanda_producte cp " +
-                "ON c.id = cp.comanda_id " +
-                "LEFT JOIN producte p " +
-                "ON cp.producte_id = p.id " +
+                "LEFT JOIN client cl ON c.client = cl.id " +
+                "LEFT JOIN comanda_producte cp ON c.id = cp.comanda_id " +
+                "LEFT JOIN producte p ON cp.producte_id = p.id " +
                 "WHERE c.id = ?";
 
         Comanda comanda = null;
-        ClientDAO clientDAO = new ClientDAOImpl();
 
 
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);){
 
             ps.setInt(1, id);
-            ResultSet rs = ps.executeQuery();
-            while(rs.next()){
-                if(comanda == null) {
-                    comanda = new Comanda();
-                    comanda.setId(rs.getInt("c.id"));
-                    comanda.setData(LocalDate.parse(rs.getString("c.data")));
-                    comanda.setTotal(rs.getDouble("c.total"));
-                    comanda.setClient(clientDAO.find(rs.getInt("c.client")));
-                    int producteId = rs.getInt("p.id");
+            try(ResultSet rs = ps.executeQuery();){
+                while(rs.next()){
+                    if(comanda == null) {
+                        comanda = new Comanda();
+                        comanda.setId(rs.getInt("comanda_id"));
+                        comanda.setData(rs.getDate("data").toLocalDate());
+                        comanda.setTotal(rs.getDouble("total"));
+
+                        int clientId = rs.getInt("client_id");
+                        if(!rs.wasNull()){
+                            Client client = new Client(clientId,
+                                    rs.getString("client_nom"),
+                                    rs.getString("client_email"),
+                                    rs.getString("client_telefon")
+                            );
+                            comanda.setClient(client);
+                        }
+                    }
+                    int producteId = rs.getInt("producte_id");
                     if (!rs.wasNull()) {
                         Producte producte = new Producte();
                         producte.setId(producteId);
-                        producte.setNom(rs.getString("p.nom"));
-                        producte.setPreu(rs.getDouble("p.preu"));
-                        producte.setStock(rs.getInt("p.stock"));
+                        producte.setNom(rs.getString("producte_nom"));
+                        producte.setPreu(rs.getDouble("preu"));
+                        producte.setStock(rs.getInt("stock"));
                         comanda.addProducte(producte);
                     }
                 }
             }
+
             if(comanda == null) {
                 throw new ComandaException("No se ha trobat cap comanda amb id: " + id);
             }
             return comanda;
-        }
+        } catch (SQLException e) { throw new ComandaException("Error al obtener comanda", e); }
     }
 
     @Override
-    public List<Comanda> findAll() throws SQLException {
-        String sql = "SELECT c.id, c.data, c.total, c.client, " +
-                "p.id, p.nom, p.preu, p.stock " +
+    public List<Comanda> findAll() {
+        String sql = "SELECT c.id AS comanda_id, c.data, c.total, " +
+                "cl.id AS client_id, cl.nom AS client_nom, " +
+                "cl.email AS client_email, cl.telefon AS client_telefon, " +
+                "p.id AS producte_id, p.nom AS producte_nom, p.preu, p.stock " +
                 "FROM comanda c " +
-                "LEFT JOIN comanda_producte cp " +
-                "ON c.id = cp.comanda_id " +
-                "LEFT JOIN producte p " +
-                "ON cp.producte_id = p.id; ";
+                "LEFT JOIN client cl ON c.client = cl.id " +
+                "LEFT JOIN comanda_producte cp ON c.id = cp.comanda_id " +
+                "LEFT JOIN producte p ON cp.producte_id = p.id " +
+                "ORDER BY c.id";
 
         List<Comanda> comandas = new ArrayList<>();
         Comanda comanda = null;
-        ClientDAO clientDAO = new ClientDAOImpl();
-
 
         try (Connection con = dataSource.getConnection();
              PreparedStatement ps = con.prepareStatement(sql);){
 
+            try(ResultSet rs = ps.executeQuery();){
+                int idActual = -1;
+                while(rs.next()){
+                    int comandaId = rs.getInt("comanda_id");
+                    if(comanda == null || comandaId != idActual) {
+                        comanda = new Comanda();
+                        comanda.setId(comandaId);
+                        comanda.setData(rs.getDate("data").toLocalDate());
+                        comanda.setTotal(rs.getDouble("total"));
 
-            ResultSet rs = ps.executeQuery();
-            while(rs.next()){
-                if(comanda == null) {
-                    comanda = new Comanda();
-                    comanda.setId(rs.getInt("c.id"));
-                    comanda.setData(LocalDate.parse(rs.getString("c.data")));
-                    comanda.setTotal(rs.getDouble("c.total"));
-                    comanda.setClient(clientDAO.find(rs.getInt("c.client")));
-                    int producteId = rs.getInt("p.id");
+
+                        int clientId = rs.getInt("client_id");
+                        if(!rs.wasNull()){
+                            Client client = new Client(clientId,
+                                    rs.getString("client_nom"),
+                                    rs.getString("client_email"),
+                                    rs.getString("client_telefon")
+                            );
+                            comanda.setClient(client);
+                        }
+
+                        comandas.add(comanda);
+                        idActual = comandaId;
+                    }
+                    int producteId = rs.getInt("producte_id");
                     if (!rs.wasNull()) {
                         Producte producte = new Producte();
                         producte.setId(producteId);
-                        producte.setNom(rs.getString("p.nom"));
-                        producte.setPreu(rs.getDouble("p.preu"));
-                        producte.setStock(rs.getInt("p.stock"));
+                        producte.setNom(rs.getString("producte_nom"));
+                        producte.setPreu(rs.getDouble("preu"));
+                        producte.setStock(rs.getInt("stock"));
                         comanda.addProducte(producte);
                     }
                 }
-                comandas.add(comanda);
-            }
-            if(comandas == null) {
-                throw new ComandaException("No se ha trobat cap comanda");
             }
             return comandas;
-        }
+        } catch (SQLException e) { throw new ComandaException("Error al obtener comanda", e); }
     }
 
     @Override
-    public void update(Comanda comanda) throws SQLException {
-        String sql = "UPDATE comanda SET  data = ?, total = ?, client = ?, WHERE id = ?";
+    public void update(Comanda comanda) {
+        String sql = "UPDATE comanda SET  data = ?, total = ?, client = ? WHERE id = ?";
         String deleteSql =  "DELETE FROM comanda_producte WHERE comanda_id = ?";
         String insertProductesSql = "INSERT INTO comanda_producte (comanda_id, producte_id) VALUES (?, ?)";
 
@@ -145,7 +198,7 @@ public class ComandaDAOImpl implements ComandaDAO {
 
             try{
                 try(PreparedStatement ps = connection.prepareStatement(sql)) {
-                    ps.setString(1, comanda.getData().toString());
+                    ps.setDate(1, Date.valueOf(comanda.getData()));
                     ps.setDouble(2, comanda.getTotal());
                     ps.setInt(3, comanda.getClient().getId());
                     ps.setInt(4, comanda.getId());
@@ -169,26 +222,26 @@ public class ComandaDAOImpl implements ComandaDAO {
                 }
                 connection.commit();
 
-            } catch (ComandaException e) {
+            } catch (SQLException | ComandaException e) {
                 connection.rollback();
-                throw new RuntimeException("error actualitzant la comanda amb id:  " + comanda.getId(), e);
-            } finally {
-                connection.setAutoCommit(true);
+                throw new ComandaException("error actualitzant la comanda amb id:  " + comanda.getId(), e);
             }
 
-        }
+        } catch (SQLException e) { throw new ComandaException("Error al actualizar comanda", e); }
     }
 
     @Override
-    public void delete(int id) throws SQLException {
+    public void delete(int id) {
         String sql = "DELETE FROM comanda WHERE id = ?";
 
         try (Connection connection = dataSource.getConnection();
              PreparedStatement ps = connection.prepareStatement(sql)) {
             ps.setInt(1, id);
             if(ps.executeUpdate() == 0){
-                throw new ComandaException("Error al eliminar comanda amb id: " + id);
+                throw new ComandaException("Error al eliminar comanda: " + id);
             }
+        } catch (SQLException e) {
+            throw new ComandaException("Error al eliminar comanda amb id: " + id, e);
         }
     }
 }

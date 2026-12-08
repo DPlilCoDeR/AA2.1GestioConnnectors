@@ -1,23 +1,18 @@
 package dao;
 
+import dao.DataSourceSingleton;
 import dao.impl.ClientDAOImpl;
 import dao.impl.ComandaDAOImpl;
 import dao.impl.ProducteDAOImpl;
+
+import javax.sql.DataSource;
 
 public class DaoFactory {
 
     private static DaoFactory instance;
 
-    private ProducteDAO producteDAO;
-    private ClientDAO clientDAO;
-    private ComandaDAO comandaDAO;
+    private DaoFactory() {}
 
-    private DaoFactory() {
-        this.producteDAO = new ProducteDAOImpl();
-        this.clientDAO = new ClientDAOImpl();
-        this.comandaDAO = new ComandaDAOImpl();
-
-    }
 
     public static DaoFactory getInstance() {
         if (instance == null) {
@@ -26,8 +21,10 @@ public class DaoFactory {
         return instance;
     }
 
-    public ProducteDAO getProducteDAO() {return producteDAO;}
-    public ClientDAO getClientDAO(){return clientDAO;}
-    public ComandaDAO getComandaDAO(){return comandaDAO;}
+
+
+    public ProducteDAO getProducteDAO() {return new ProducteDAOImpl(DataSourceSingleton.getDataSource());}
+    public ClientDAO getClientDAO(){return new ClientDAOImpl(DataSourceSingleton.getDataSource());}
+    public ComandaDAO getComandaDAO(){return new ComandaDAOImpl(DataSourceSingleton.getDataSource());}
 
 }
