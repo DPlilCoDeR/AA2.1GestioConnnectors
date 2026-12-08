@@ -32,9 +32,7 @@ public class ProducteDAOImpl implements ProducteDAO {
             ps.setDouble(2, producte.getPreu());
             ps.setInt(3, producte.getStock());
 
-            if (ps.executeUpdate() == 0) {
-                throw new ProducteException("Error al crear producte");
-            }
+            ps.executeUpdate();
         } catch (SQLException ex) {
             throw new ProducteException("Error al crear producte", ex);
         }

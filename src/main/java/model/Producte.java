@@ -12,8 +12,15 @@ public class Producte {
     private int stock;
 
     public Producte(Integer id, String nom, double preu, int stock) throws ProducteException {
-        if(id != null){ this.id = id;}
+        this.id = id;
         if (nom == null || preu <= 0 || stock <= 0){throw new ProducteException("Falta dades.");}
+        this.nom = nom;
+        this.preu = preu;
+        this.stock = stock;
+    }
+
+    public Producte(String nom, double preu, int stock) throws ProducteException {
+        if (nom == null || preu < 0 || stock < 0){throw new ProducteException("dades incorrectes.");}
         this.nom = nom;
         this.preu = preu;
         this.stock = stock;
