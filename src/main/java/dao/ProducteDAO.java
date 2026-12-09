@@ -2,7 +2,6 @@ package dao;
 
 import model.Producte;
 
-import java.sql.SQLException;
 import java.util.List;
 
 public interface ProducteDAO {

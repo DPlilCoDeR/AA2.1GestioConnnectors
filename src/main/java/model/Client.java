@@ -19,8 +19,7 @@ public class Client {
         this.telefon = telefon;
     }
 
-    public Client(String nom, String email, String telefon) throws ClientException {
-        if (nom == null || email == null || telefon == null){throw new ClientException("Falta dades.");}
+    public Client(String nom, String email, String telefon) {
         this.nom = nom;
         this.email = email;
         this.telefon = telefon;

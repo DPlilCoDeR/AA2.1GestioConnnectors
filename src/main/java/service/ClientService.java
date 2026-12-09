@@ -14,23 +14,45 @@ public class ClientService {
         this.clientDAO = clientDAO;
     }
 
-    public void afegirNou(Client client) {
+    /**
+     * Comprova que el client no sigui null i que tingui totes les dades necessàries.
+     * @param client
+     * @return 
+     */
+    public boolean comprobarClient(Client client) {
+        
         if (client == null
-                || client.getNom().isBlank()
-                || client.getEmail().isBlank() || client.getTelefon().isBlank()) {
+                || (client.getNom() == null || client.getNom().isBlank())
+                || (client.getEmail() == null || client.getEmail().isBlank())
+                || (client.getTelefon() == null || client.getTelefon().isBlank())) {
             throw new ClientException("Client incorrecte");
         }
-        this.clientDAO.create(client);
+        return true;
     }
 
+    /**
+     * Afegeix un nou client a la base de dades si és vàlid.
+     * @param client
+     */
+    public void afegirNou(Client client) {
+        if(this.comprobarClient(client)){
+            this.clientDAO.create(client);
+        }
+    }
+
+    /**
+     * Troba un client per id. L'id ha de ser major o igual a 0.
+     * @param id
+     * @return
+     */
     public Client trobarPerId(int id){
-        if (id >= 0) throw new ClientException("id incorrecte");
+        if (id < 0) throw new ClientException("id incorrecte");
 
         return this.clientDAO.find(id);
     }
 
     public Client trobarPerNom(String nom){
-        if (nom.isBlank()) throw new ClientException("nom incorrecte");
+        if ( nom == null || nom.isBlank() ) throw new ClientException("nom incorrecte");
 
         List<Client> clients = this.clientDAO.findAll();
         for (Client client : clients) {

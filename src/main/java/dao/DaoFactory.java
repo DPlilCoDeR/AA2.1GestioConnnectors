@@ -1,14 +1,12 @@
 package dao;
 
-import dao.DataSourceSingleton;
 import dao.impl.ClientDAOImpl;
 import dao.impl.ComandaDAOImpl;
 import dao.impl.ProducteDAOImpl;
 
-import javax.sql.DataSource;
-
 public class DaoFactory {
 
+    
     private static DaoFactory instance;
 
     private DaoFactory() {}
