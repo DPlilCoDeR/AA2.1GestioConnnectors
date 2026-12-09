@@ -5,6 +5,7 @@ import exception.ComandaException;
 import model.Client;
 import model.Comanda;
 
+import java.util.ArrayList;
 import java.util.List;
 
 
@@ -17,7 +18,7 @@ public class ComandaService {
     }
 
     public void crearNova(Comanda comanda) {
-        if (comanda.getClient() == null || comanda.getProductes().isEmpty()) {
+        if (comanda.getClient() == null || (comanda.getProductes().isEmpty() || comanda.getProductes() == null)) {
             throw new ComandaException("La comanda esta buida");
         }
         this.comandaDAO.create(comanda);
@@ -30,18 +31,23 @@ public class ComandaService {
         return this.comandaDAO.find(id);
     }
 
-    public Comanda cercaPerClient(Client client) {
+    public List<Comanda> cercaPerClient(Client client) {
         if (client == null) {
             throw new ComandaException("El client es incorrecte");
         }
 
+        List<Comanda> comandasClient = new ArrayList<>();
+
         List<Comanda> comandas = this.comandaDAO.findAll();
         for (Comanda comanda : comandas) {
             if (comanda.getClient().equals(client)) {
-                return comanda;
-            }
+                    comandasClient.add(comanda);
+                }
         }
-        throw new ComandaException("Aquest client no te cap comanda");
+        if (comandas.isEmpty()) {
+            throw new ComandaException("Aquest client no te cap comanda");
+        }
+        return comandasClient;
     }
 
     public List<Comanda> llistarTotes() {

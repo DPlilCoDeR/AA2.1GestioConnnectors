@@ -31,7 +31,7 @@ public class ClientServiceTest {
     }
 
     @BeforeEach
-    void setUp() {
+    void setUp() throws SQLException {
         dao = new ClientDAOImpl(dataSource);
         service = new ClientService(dao);
 
@@ -41,9 +41,7 @@ public class ClientServiceTest {
                 st.execute("DELETE FROM client");
                 st.execute("DELETE FROM comanda");
                 st.execute("DELETE FROM producte");
-        } catch (SQLException e) {
-            throw new ClientException("Error netejant la base de dades");
-        }
+        } 
     }
 
     /**
