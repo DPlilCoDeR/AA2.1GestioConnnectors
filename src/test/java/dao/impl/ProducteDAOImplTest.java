@@ -79,14 +79,17 @@ public class ProducteDAOImplTest {
     void updateTest() {
 
         Producte pTest = new Producte("tornillo", 1, 5);
-        Producte pTest2 = new Producte(1,"tornillo", 1.3, 10);
-
         dao.create(pTest);
+        int id = pTest.getId();
+
+        Producte pTest2 = new Producte(id,"tornillo", 1.3, 10);
 
         dao.update(pTest2);
 
-        Producte pUpdated = dao.find(pTest2.getId());
+        Producte pUpdated = dao.find(id);
 
+        assertTrue(id > 0);
+        assertEquals(id, pUpdated.getId());
         assertEquals(pTest.getNom(), pUpdated.getNom());
         assertEquals(1.3, pUpdated.getPreu());
         assertEquals(10, pUpdated.getStock());

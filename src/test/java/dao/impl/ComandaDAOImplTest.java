@@ -175,7 +175,7 @@ public class ComandaDAOImplTest {
 
         assertEquals(2.0, cUpdated.getTotal());
         assertEquals(LocalDate.now().plusDays(1), cUpdated.getData());
-        assertEquals(2, cUpdated.getClient().getId());
+        assertEquals(client.getId(), cUpdated.getClient().getId());
         assertEquals(2, cUpdated.getProductes().size());
     }
 
