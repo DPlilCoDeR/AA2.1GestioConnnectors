@@ -38,8 +38,12 @@ public class ClientDAOImplTest {
         }
     }
 
+    /**
+     * Happy path
+     * Test for creating a client. It checks that the client is created successfully.
+     */
     @Test
-    void createTest() {
+    void testCreateClient() {
         Client client = new Client("John", "john@mail.com", "123456789");
         dao.create(client);
 
@@ -53,8 +57,12 @@ public class ClientDAOImplTest {
         assertEquals(client.getTelefon(), cGuardat.getTelefon());
     }
 
+    /**
+     * Happy path
+     * Test for finding a client. It checks that the client is found successfully.
+     */
     @Test
-    void findTest() {
+    void testFindClient() {
         Client client = new Client("John", "john@mail.com", "123456789");
         dao.create(client);
 
@@ -63,8 +71,11 @@ public class ClientDAOImplTest {
         assertEquals(client, dao.find(id));
     }
 
+    /**
+     * Test for finding a client that does not exist. It checks that a ClientException is thrown.
+     */
     @Test
-    void findTestException() {
+    void testFindClientException() {
         Client client = new Client("John", "john@mail.com", "123456789");
         dao.create(client);
         int id = 999;
@@ -72,8 +83,12 @@ public class ClientDAOImplTest {
         assertThrows(ClientException.class, () -> dao.find(id));
     }
 
+    /**
+     * Happy path
+     * Test for updating a client. It checks that the client is updated successfully.
+     */
     @Test
-    void updateTest() {
+    void testUpdateClient() {
         Client client = new Client("John", "john@mail.com", "123456789");
         dao.create(client);
         int id = client.getId();
@@ -87,8 +102,11 @@ public class ClientDAOImplTest {
         assertEquals(clientUpdate.getEmail(), cGuardat.getEmail());
     }
 
+    /**
+     * Test for updating a client that does not exist. It checks that a ClientException is thrown.
+     */
     @Test
-    void updateTestException() {
+    void testUpdateClientException() {
         Client client = new Client("John", "john@mail.com", "123456789");
         dao.create(client);
         int id = 999;
@@ -98,8 +116,12 @@ public class ClientDAOImplTest {
         assertThrows(ClientException.class, () -> dao.update(clientUpdate));
     }
 
+    /**
+     * Happy path
+     * Test for deleting a client. It checks that the client is deleted successfully.
+     */
     @Test
-    void deleteTest() {
+    void testDeleteClient() {
         Client client = new Client("John", "john@mail.com", "123456789");
         dao.create(client);
         int id = client.getId();
@@ -108,8 +130,11 @@ public class ClientDAOImplTest {
         assertTrue(dao.findAll().isEmpty());
     }
 
+    /**
+     * Test for deleting a client that does not exist. It checks that a ClientException is thrown.
+     */
     @Test
-    void deleteTestException() {
+    void testDeleteClientException() {
         Client client = new Client("John", "john@mail.com", "123456789");
         dao.create(client);
         int id = 999;
@@ -117,8 +142,12 @@ public class ClientDAOImplTest {
         assertThrows(ClientException.class, () -> dao.delete(id));
     }
 
+    /**
+     * Happy path
+     * Test for finding all clients. It checks that all clients are found successfully.
+     */
     @Test
-    void findAllTest() {
+    void testFindAllClients() {
         Client client = new Client("Juan", "juan@mail.com", "123456789");
         Client client1 = new Client("titius", "titius@mail.com", "123456789");
 
@@ -128,8 +157,13 @@ public class ClientDAOImplTest {
 
         assertEquals(2, clients.size());
     }
-    @Test
-    void findAllTestException() {
 
+    /**
+     * Test for finding all clients when the list is empty. It checks that an empty list is returned.
+     */
+    @Test
+    void testFindAllClientsBuit() {
+        List<Client> clients = dao.findAll();
+        assertTrue(clients.isEmpty());
     }
 }
