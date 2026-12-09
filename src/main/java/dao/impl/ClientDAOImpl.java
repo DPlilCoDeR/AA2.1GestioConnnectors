@@ -25,13 +25,17 @@ public class ClientDAOImpl implements ClientDAO {
         String sql = "INSERT INTO client (nom, email, telefon) VALUES (?, ?, ?)";
 
         try (Connection con = this.dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+             PreparedStatement ps = con.prepareStatement(sql , PreparedStatement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, client.getNom());
             ps.setString(2, client.getEmail());
             ps.setString(3, client.getTelefon());
 
             if (ps.executeUpdate() == 0) {
                 throw new ClientException("Error guardan el client");
+            }
+
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {client.setId(keys.getInt(1));}
             }
         } catch (SQLException e) {
             throw new ClientException("Error guardan el client");

@@ -11,7 +11,7 @@ public class Comanda {
     private LocalDate data;
     private double total;
     private Client client;
-    private List<Producte> productes;
+    private List<Producte> productes = new ArrayList<>();
 
     public Comanda(Integer id, LocalDate data, Client client, List<Producte> productes) {
         this.setId(id);
@@ -19,6 +19,13 @@ public class Comanda {
         this.setClient(client);
         this.setProductes(productes);
     }
+
+    public Comanda(LocalDate data, Client client, List<Producte> productes) {
+        this.data = data;
+        this.setClient(client);
+        this.setProductes(productes);
+    }
+
 
     public Comanda(){};
 

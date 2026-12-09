@@ -6,7 +6,7 @@ import java.util.Objects;
 
 public class Producte {
 
-    private Integer id;
+    private int id;
     private String nom;
     private double preu;
     private int stock;
@@ -28,11 +28,11 @@ public class Producte {
 
     public Producte(){};
 
-    public Integer getId() {
+    public int getId() {
         return id;
     }
 
-    public void setId(Integer id) {
+    public void setId(int id) {
         this.id = id;
     }
 

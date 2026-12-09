@@ -7,13 +7,9 @@ import model.Comanda;
 import model.Producte;
 
 import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.time.LocalDate;
 import java.util.ArrayList;
-import java.sql.Date;
 import java.util.List;
 
 public class ComandaDAOImpl implements ComandaDAO {
@@ -197,13 +193,19 @@ public class ComandaDAOImpl implements ComandaDAO {
             connection.setAutoCommit(false);
 
             try{
-                try(PreparedStatement ps = connection.prepareStatement(sql)) {
+                try(PreparedStatement ps = connection.prepareStatement(sql,  Statement.RETURN_GENERATED_KEYS)) {
                     ps.setDate(1, Date.valueOf(comanda.getData()));
                     ps.setDouble(2, comanda.getTotal());
                     ps.setInt(3, comanda.getClient().getId());
                     ps.setInt(4, comanda.getId());
                     if(ps.executeUpdate() == 0){
                         throw new ComandaException("Error al actualizar comanda amb id: " + comanda.getId());
+                    }
+
+                    try (ResultSet keys = ps.getGeneratedKeys()) {
+                        if (keys.next()) {
+                            comanda.setId(keys.getInt(1));
+                        }
                     }
 
                     try(PreparedStatement psDelete = connection.prepareStatement(deleteSql)) {

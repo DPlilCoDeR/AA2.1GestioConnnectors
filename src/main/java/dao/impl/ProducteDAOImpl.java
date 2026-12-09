@@ -6,10 +6,7 @@ import exception.ProducteException;
 import model.Producte;
 
 import javax.sql.DataSource;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
-import java.sql.ResultSet;
-import java.sql.SQLException;
+import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -27,12 +24,16 @@ public class ProducteDAOImpl implements ProducteDAO {
         String sql = "INSERT INTO producte (nom, preu, stock) VALUES (?, ?, ?)";
 
         try (Connection con = dataSource.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
+             PreparedStatement ps = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS)) {
             ps.setString(1, producte.getNom());
             ps.setDouble(2, producte.getPreu());
             ps.setInt(3, producte.getStock());
 
             ps.executeUpdate();
+
+            try (ResultSet keys = ps.getGeneratedKeys()) {
+                if (keys.next()) {producte.setId(keys.getInt(1));}
+            }
         } catch (SQLException ex) {
             throw new ProducteException("Error al crear producte", ex);
         }

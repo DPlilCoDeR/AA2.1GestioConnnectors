@@ -6,27 +6,33 @@ import java.util.Objects;
 
 public class Client {
 
-    private Integer id;
+    private int id;
     private String nom = "";
     private String email = "";
     private String telefon = "";
 
     public Client(Integer id, String nom, String email, String telefon) throws ClientException {
-        if (id != null){
-            this.id = id;
-        }
+        this.setId(id);
         if (nom == null || email == null || telefon == null){throw new ClientException("Falta dades.");}
         this.nom = nom;
         this.email = email;
         this.telefon = telefon;
     }
 
-    public Integer getId() {
+    public Client(String nom, String email, String telefon) throws ClientException {
+        if (nom == null || email == null || telefon == null){throw new ClientException("Falta dades.");}
+        this.nom = nom;
+        this.email = email;
+        this.telefon = telefon;
+    }
+
+    public int getId() {
         return id;
     }
 
     public void setId(Integer id) {
-        this.id = id;
+
+        if (id >= 0)this.id = id;
     }
 
     public String getNom() {

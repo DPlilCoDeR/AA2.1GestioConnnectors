@@ -58,8 +58,7 @@ public class ProducteService {
     }
 
     public void modificar(Producte producte) {
-        if (producte.getId() == null
-                || producte.getNom().isEmpty()
+        if (producte.getNom().isEmpty()
                 || producte.getPreu() < 0
                 || producte.getStock() < 0) {
             throw new ProducteException("producte incorrecte");
